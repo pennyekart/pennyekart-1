@@ -58,6 +58,7 @@ export const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
   ] },
   { id: "settings", label: "Platform Settings", icon: Settings, items: [
     { label: "App Settings", icon: SlidersHorizontal, path: "/admin/settings", perm: "read_settings" },
+    { label: "Database Backup", icon: HardDrive, path: "/admin/database-backup", perm: null, superOnly: true },
     { label: "Storage Config", icon: HardDrive, path: "/admin/storage", perm: null, superOnly: true },
   ] },
 ];

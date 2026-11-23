@@ -83,6 +83,7 @@ import PrivacyPolicy from "./pages/legal/PrivacyPolicy";
 import Terms from "./pages/legal/Terms";
 import DeleteAccount from "./pages/legal/DeleteAccount";
 import DeletionRequestsPage from "./pages/admin/DeletionRequestsPage";
+import DatabaseBackupPage from "./pages/admin/DatabaseBackupPage";
 
 const queryClient = new QueryClient();
 
@@ -175,6 +176,7 @@ const AppRoutes = () => {
       <Route path="/privacy-policy" element={<PrivacyPolicy />} />
       <Route path="/terms" element={<Terms />} />
       <Route path="/delete-account" element={<DeleteAccount />} />
+      <Route path="/admin/database-backup" element={<ProtectedRoute requireSuperAdmin><DatabaseBackupPage /></ProtectedRoute>} />
       <Route path="/admin/deletion-requests" element={<ProtectedRoute requirePermission="read_deletion_requests"><DeletionRequestsPage /></ProtectedRoute>} />
       <Route path="*" element={<NotFound />} />
     </Routes>

@@ -4,8 +4,8 @@ import { ADMIN_NAV_GROUPS, ALL_ADMIN_NAV_ITEMS, searchAdminNavGroups, visibleAdm
 describe("admin navigation", () => {
   it("has 10 categories and keeps every existing page", () => {
     expect(ADMIN_NAV_GROUPS).toHaveLength(10);
-    expect(ALL_ADMIN_NAV_ITEMS).toHaveLength(31);
-    expect(new Set(ALL_ADMIN_NAV_ITEMS.map((i) => i.path)).size).toBe(31);
+    expect(ALL_ADMIN_NAV_ITEMS).toHaveLength(32);
+    expect(new Set(ALL_ADMIN_NAV_ITEMS.map((i) => i.path)).size).toBe(32);
   });
 
   it("hides super-admin-only pages and empty categories for limited admins", () => {
