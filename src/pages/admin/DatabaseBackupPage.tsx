@@ -8,6 +8,7 @@ import { Download, HardDrive, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { toast } from "sonner";
 import { fetchAllRowsInBatches } from "@/lib/fetchAllRowsInBatches";
 import { BACKUP_TABLES, backupFileName } from "@/lib/databaseBackup";
+import RestoreBackupCard from "@/components/admin/RestoreBackupCard";
 
 type Result = { table: string; rows: number; error?: string };
 
@@ -97,6 +98,7 @@ const DatabaseBackupPage = () => {
             </CardContent>
           </Card>
         )}
+        <RestoreBackupCard />
         <p className="text-xs text-muted-foreground">
           Tip: take a backup once a week. Login passwords and secret keys are not included.
         </p>
