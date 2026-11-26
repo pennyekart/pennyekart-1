@@ -1,5 +1,5 @@
 import { adminClient, corsHeaders, getUserId, json } from "../_shared/auth.ts";
-import { CouponLookupBodySchema } from "./request.ts";
+import { parseCouponLookupBody } from "./request.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -15,14 +15,14 @@ Deno.serve(async (req) => {
     return json({ error: "Invalid request body." }, 400);
   }
 
-  const parsed = CouponLookupBodySchema.safeParse(body);
-  if (!parsed.success) return json({ error: "Enter a valid coupon code." }, 400);
+  const parsed = parseCouponLookupBody(body);
+  if (!parsed) return json({ error: "Enter a valid coupon code." }, 400);
 
   const admin = adminClient();
   const { data: collab, error: collabError } = await admin
     .from("penny_prime_collabs")
     .select("id, coupon_id")
-    .eq("collab_code", parsed.data.code)
+    .eq("collab_code", parsed.code)
     .maybeSingle();
 
   if (collabError) return json({ error: "Unable to check this coupon right now." }, 500);

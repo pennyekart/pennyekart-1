@@ -110,28 +110,12 @@ const Cart = () => {
     if (!code) return;
     setCouponLoading(true);
     try {
-      // Look up penny prime collab code
-      const { data: collab, error } = await supabase
-        .from("penny_prime_collabs")
-        .select("id, collab_code, coupon_id")
-        .eq("collab_code", code)
-        .maybeSingle();
+      const { data: coupon, error } = await supabase.functions.invoke("penny-prime-coupon-lookup", {
+        body: { code },
+      });
 
-      if (error || !collab) {
+      if (error || !coupon) {
         setCouponError("Invalid or expired coupon code");
-        setCouponLoading(false);
-        return;
-      }
-
-      // Fetch the coupon separately (no FK join available)
-      const { data: coupon } = await supabase
-        .from("penny_prime_coupons")
-        .select("customer_discount_type, customer_discount_value, is_active, product_id")
-        .eq("id", collab.coupon_id)
-        .maybeSingle();
-
-      if (!coupon || !coupon.is_active) {
-        setCouponError("This coupon is no longer active");
         setCouponLoading(false);
         return;
       }
@@ -154,7 +138,7 @@ const Cart = () => {
       }
       discount = Math.min(discount, productTotal);
 
-      setAppliedCoupon({ code, discount, collabId: collab.id });
+      setAppliedCoupon({ code, discount, collabId: coupon.collab_id });
     } catch {
       setCouponError("Failed to validate coupon");
     } finally {
@@ -176,18 +160,10 @@ const Cart = () => {
       (async () => {
         setCouponLoading(true);
         try {
-          const { data: collab } = await supabase
-            .from("penny_prime_collabs")
-            .select("id, collab_code, coupon_id")
-            .eq("collab_code", code)
-            .maybeSingle();
-          if (!collab) { setCouponError("Invalid or expired coupon code"); return; }
-          const { data: coupon } = await supabase
-            .from("penny_prime_coupons")
-            .select("customer_discount_type, customer_discount_value, is_active, product_id")
-            .eq("id", collab.coupon_id)
-            .maybeSingle();
-          if (!coupon || !coupon.is_active) { setCouponError("This coupon is no longer active"); return; }
+          const { data: coupon, error } = await supabase.functions.invoke("penny-prime-coupon-lookup", {
+            body: { code },
+          });
+          if (error || !coupon) { setCouponError("Invalid or expired coupon code"); return; }
           const matchingItem = items.find(i => i.id === coupon.product_id);
           if (!matchingItem) { setCouponError("This coupon is only valid for a specific product not in your cart"); return; }
           const productTotal = matchingItem.price * matchingItem.quantity;
@@ -195,7 +171,7 @@ const Cart = () => {
             ? coupon.customer_discount_value
             : (productTotal * coupon.customer_discount_value) / 100;
           discount = Math.min(discount, productTotal);
-          setAppliedCoupon({ code, discount, collabId: collab.id });
+          setAppliedCoupon({ code, discount, collabId: coupon.collab_id });
         } catch { setCouponError("Failed to validate coupon"); }
         finally { setCouponLoading(false); }
       })();

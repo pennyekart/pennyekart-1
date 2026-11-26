@@ -3331,16 +3331,6 @@ export type Database = {
         Returns: boolean
       }
       is_super_admin: { Args: never; Returns: boolean }
-      lookup_penny_prime_coupon: {
-        Args: { _code: string }
-        Returns: {
-          collab_id: string
-          coupon_id: string
-          customer_discount_type: string
-          customer_discount_value: number
-          product_id: string
-        }[]
-      }
       my_community_id: { Args: never; Returns: string }
       my_normalized_mobile: { Args: never; Returns: string }
       prune_inactive_community_members: { Args: never; Returns: number }
