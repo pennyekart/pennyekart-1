@@ -1,0 +1,2 @@
+- Credit delivery wallets from an authorized delivered-order transition so browser requests cannot invent balances.
+- Scope warehouse and seller-area reads to a customer's location or a delivery worker's assigned wards to limit exposure.

@@ -26,6 +26,7 @@ import { Users, IndianRupee, TrendingUp, Percent, Download, Loader2, Crown, Save
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { commissionForProfit, isValidCommissionRule, type CommissionRule } from "@/lib/communityCommission";
+import { csvSerializeRows } from "@/lib/exportFile";
 import { filterAndSortCommunities, type CommunityListSort } from "@/lib/communityList";
 
 const COMMISSION_KEY = "community_creator_commission_percent";
@@ -350,7 +351,7 @@ const CommunitiesPage = () => {
   const exportMembers = (row: SummaryRow) => {
 
     const header = ["Member", "Mobile", "Role", "Orders", "Revenue", "Cost", "Profit"];
-    const lines = members.map((m) => [
+    const rows = members.map((m) => [
       m.full_name || "Member",
       m.mobile_number || "",
       m.is_creator ? "Creator" : "Member",
@@ -358,8 +359,8 @@ const CommunitiesPage = () => {
       m.revenue.toFixed(2),
       m.cost.toFixed(2),
       m.profit.toFixed(2),
-    ].join(","));
-    const csv = [header.join(","), ...lines].join("\n");
+    ]);
+    const csv = csvSerializeRows([header, ...rows]);
     const url = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;

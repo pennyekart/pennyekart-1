@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
-import { shareOrDownload } from "./exportFile";
+import { csvEscapeCell, csvSerializeRows, shareOrDownload } from "./exportFile";
 import { Capacitor } from "@capacitor/core";
 import { Filesystem, Directory } from "@capacitor/filesystem";
 import { Share } from "@capacitor/share";
@@ -109,6 +109,23 @@ describe("shareOrDownload", () => {
     vi.mocked(Share.share).mockRejectedValue(Object.assign(new Error("cancelled"), { name: "AbortError" }));
     const result = await shareOrDownload(new Blob(["a"]), "users.csv", { title: "Users" });
     expect(result).toBe("shared");
+  });
+});
+
+describe("CSV spreadsheet safety", () => {
+  it("neutralizes every formula-leading character while preserving CSV quoting", () => {
+    expect(["=1+1", "+cmd", "-1+1", "@SUM(A1:A2)"].map(csvEscapeCell)).toEqual([
+      `"'=1+1"`,
+      `"'+cmd"`,
+      `"'-1+1"`,
+      `"'@SUM(A1:A2)"`,
+    ]);
+  });
+
+  it("quotes commas and doubles embedded quotes in exported rows", () => {
+    expect(csvSerializeRows([["Name", "Notes"], ["Asha, Store", 'said "hello"']])).toBe(
+      `"Name","Notes"\n"Asha, Store","said ""hello"""`,
+    );
   });
 });
 

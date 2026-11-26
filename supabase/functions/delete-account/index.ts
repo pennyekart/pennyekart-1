@@ -1,4 +1,5 @@
 import { adminClient, corsHeaders, getUserId, json } from "../_shared/auth.ts";
+import { getOwnedAvatarObjectPath } from "./ownedAvatar.ts";
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
@@ -23,12 +24,12 @@ Deno.serve(async (req) => {
     return json({ error: known ? error.message : "Account deletion failed. Nothing was deleted. Please try again." }, 400);
   }
 
-  const url = profile?.avatar_url as string | undefined;
-  const marker = "/storage/v1/object/public/";
-  if (url && url.includes(marker)) {
-    const [bucket, ...rest] = url.split(marker)[1].split("/");
-    await admin.storage.from(bucket).remove([rest.join("/")]).catch(() => {});
-  }
+  const avatarPath = getOwnedAvatarObjectPath(
+    profile?.avatar_url,
+    Deno.env.get("SUPABASE_URL"),
+    uid,
+  );
+  if (avatarPath) await admin.storage.from("products").remove([avatarPath]).catch(() => {});
 
   return json({ ok: true });
 });

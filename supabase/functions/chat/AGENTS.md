@@ -1,0 +1,1 @@
+Chat clients may submit only user and assistant text; payment lookups must match the signed-in profile mobile.

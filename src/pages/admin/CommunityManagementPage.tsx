@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { Users2, IndianRupee, TrendingUp, Gift, Search, Download, Eye, Save, AlertTriangle, Crown } from "lucide-react";
+import { csvSerializeRows } from "@/lib/exportFile";
 
 const COMMISSION_KEY = "community_creator_commission_percent";
 
@@ -71,8 +72,7 @@ function rangeBounds(key: RangeKey, fromStr: string, toStr: string): { from: str
 }
 
 function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
-  const esc = (v: string | number) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-  const csv = [headers.map(esc).join(","), ...rows.map(r => r.map(esc).join(","))].join("\n");
+  const csv = csvSerializeRows([headers, ...rows]);
   const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
   const a = document.createElement("a");
   a.href = url;

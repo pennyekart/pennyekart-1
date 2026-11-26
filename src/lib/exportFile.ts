@@ -8,6 +8,15 @@ import { Capacitor } from "@capacitor/core";
 
 export type ShareOrDownloadResult = "shared" | "downloaded";
 
+export const csvEscapeCell = (value: unknown): string => {
+  const text = value == null ? "" : String(value);
+  const safeText = /^[\t\r\n ]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
+};
+
+export const csvSerializeRows = (rows: readonly (readonly unknown[])[]): string =>
+  rows.map((row) => row.map(csvEscapeCell).join(",")).join("\n");
+
 const blobToBase64 = (blob: Blob) =>
   new Promise<string>((resolve, reject) => {
     const reader = new FileReader();

@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Download, Loader2, MapPin, RefreshCw, User } from "lucide-react";
 import { fetchAreaCommunities } from "@/lib/agentAreaReport";
+import { csvSerializeRows } from "@/lib/exportFile";
 import { communitiesInArea, periodRange, type AllocationPeriod } from "@/lib/commissionAllocation";
 import { groupAllocationsByRole, roleLabel } from "@/lib/elifeAllocation";
 
@@ -72,15 +73,14 @@ export default function AgentAreaReport() {
   const exportCsv = () => {
     if (!agent) return;
     const header = ["Community", "Creator", "Panchayath", "Ward", "Members", "Orders", "Revenue", "Profit"];
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lines = areaCommunities.map((c) => [
+    const rows = areaCommunities.map((c) => [
       c.community_name, c.creator_name ?? "", c.local_body_name ?? "",
       c.ward_number != null ? String(c.ward_number) : "",
       String(c.member_count), String(c.order_count),
       c.revenue.toFixed(2), c.profit.toFixed(2),
-    ].map(esc).join(","));
-    const totalsLine = ["Total", "", "", "", String(totals.members), String(totals.orders), totals.revenue.toFixed(2), totals.profit.toFixed(2)].map(esc).join(",");
-    const blob = new Blob([[header.join(","), ...lines, totalsLine].join("\n")], { type: "text/csv" });
+    ]);
+    const totalsLine = ["Total", "", "", "", String(totals.members), String(totals.orders), totals.revenue.toFixed(2), totals.profit.toFixed(2)];
+    const blob = new Blob([csvSerializeRows([header, ...rows, totalsLine])], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;

@@ -17,6 +17,7 @@ import { whatsappChatLink } from "@/lib/appLinks";
 import { buildBulkWhatsAppQueue, personalizeBulkWhatsAppMessage, WHATSAPP_MESSAGE_TEMPLATES } from "@/lib/bulkWhatsApp";
 import { format, subDays, formatDistanceToNow, differenceInDays, differenceInHours } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
+import { csvSerializeRows } from "@/lib/exportFile";
 import { useToast } from "@/hooks/use-toast";
 import WhatsAppChatButton from "@/components/admin/WhatsAppChatButton";
 import SavedWhatsAppMessages from "@/components/admin/SavedWhatsAppMessages";
@@ -429,9 +430,9 @@ const CustomerList = ({ customers, orderSummaries, walletSummaries, onRefresh }:
         w?.balance?.toFixed(0) ?? "0",
         c.local_body_name ?? "",
         c.ward_number ?? "",
-      ].join(",");
+      ];
     });
-    const csv = [headers.join(","), ...rows].join("\n");
+    const csv = csvSerializeRows([headers, ...rows]);
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

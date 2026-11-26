@@ -1,0 +1,1 @@
+Product preview redirects must use the canonical Pennyekart origin, never a caller-supplied host, to prevent open redirects.

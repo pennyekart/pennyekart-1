@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.4";
+import { canReadPaymentForMobile, isRestrictedPaymentTable, normalizeClientMessages } from "./guards.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -336,6 +337,9 @@ async function executeTool(
 
   if (name === "elife_query_table") {
     const table = String(args.table || "").trim();
+    if (isRestrictedPaymentTable(table)) {
+      return { error: "Payment records can only be checked through the signed-in account lookup." };
+    }
     if (ctx.allowedTables.length && !ctx.allowedTables.includes(table)) {
       return { error: `Table "${table}" is not in the allowlist.` };
     }
@@ -352,6 +356,9 @@ async function executeTool(
   if (name === "elife_check_payment_status") {
     const mobile = normalizeMobile(args.mobile);
     if (mobile.length < 10) return { error: "Invalid mobile number — please give a 10-digit number." };
+    if (!canReadPaymentForMobile(ctx.userId, ctx.callerMobile, mobile)) {
+      return { error: "Sign in and use the mobile number saved on your own account to view payment details." };
+    }
 
     const hit = await findByMobile(ctx.elife, ctx.allowedTables, mobile, [
       // program_registrations stores mobile inside JSONB: answers->_fixed->>mobile
@@ -394,18 +401,6 @@ async function executeTool(
     // Fallback: if not found in agents/members but mobile was given, also surface program_registrations matches
     // so the user gets *some* useful info instead of a flat "not found".
     if (!agent && mobile) {
-      const regHit = await findByMobile(ctx.elife, ctx.allowedTables, mobile, [
-        { table: "program_registrations", cols: [], jsonbPaths: ["answers->_fixed->>mobile", "answers->>mobile"] },
-        { table: "old_payments", cols: ["mobile"] },
-      ], 10);
-      if (regHit) {
-        return {
-          agent: null,
-          note: `${mobile} is not a registered agent in pennyekart_agents, but found ${regHit.rows.length} record(s) in ${regHit.source}.`,
-          related_source: regHit.source,
-          related_records: regHit.rows,
-        };
-      }
       return { agent: null, note: `No agent or registration found for ${mobile}.` };
     }
 
@@ -574,8 +569,9 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
-    if (!messages || !Array.isArray(messages)) {
+    const requestBody = await req.json();
+    const messages = normalizeClientMessages(requestBody?.messages);
+    if (messages === null) {
       return new Response(JSON.stringify({ error: "messages array is required" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -673,7 +669,8 @@ serve(async (req) => {
       runtimeNote += `\n- e-Life agent: ${callerIsAgent ? "yes — agent-only tools are allowed for this user" : "no — DO NOT call elife_log_daily_work, elife_get_my_tasks, elife_get_work_logs, elife_submit_task_feedback, elife_file_complaint or any write tool. Politely tell the user that agent features need a registered agent mobile."}`;
     }
 
-    const maxHistory = parseInt(config.max_history_messages || "20", 10);
+    const configuredHistory = parseInt(config.max_history_messages || "20", 10);
+    const maxHistory = Math.min(Math.max(Number.isFinite(configuredHistory) ? configuredHistory : 20, 1), 40);
     let convo: any[] = [
       { role: "system", content: systemPrompt + runtimeNote },
       ...messages.slice(-maxHistory),

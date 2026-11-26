@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { buildProductUrl, PENNYEKART_PRODUCT_ORIGIN } from "./productUrl.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -16,15 +17,14 @@ Deno.serve(async (req) => {
   try {
     const url = new URL(req.url);
     const productId = url.searchParams.get("id");
-    const siteUrl = url.searchParams.get("site_url") || "https://pennyekart.com";
+    const siteUrl = PENNYEKART_PRODUCT_ORIGIN;
     const coupon = url.searchParams.get("coupon");
 
     if (!productId) {
       return new Response("Missing product id", { status: 400 });
     }
 
-    const couponParam = coupon ? `?coupon=${encodeURIComponent(coupon)}` : "";
-    const productUrl = `${siteUrl}/product/${productId}${couponParam}`;
+    const productUrl = buildProductUrl(productId, coupon, url.searchParams.get("site_url"));
 
     // Check if request is from a bot/crawler
     const userAgent = req.headers.get("user-agent") || "";

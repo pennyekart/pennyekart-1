@@ -1,5 +1,8 @@
 # Roadmap
 
+## Selected security scan findings
+- [ ] Fix only the selected findings across authentication, server authorization, exports, checkout/wallet logic, database rules, and storage rules; add targeted tests and mark completed findings.
+
 ## Admin users: load beyond the Supabase row limit
 - [x] Fetch profiles, orders, and customer wallets in 1,000-row batches so user filters, category counts, exports, and summaries include every row; add helper tests.
 

@@ -14,6 +14,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { toast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, BarChart3, Loader2, Download, MessageCircle, ChevronDown } from "lucide-react";
 import ImageUpload from "@/components/admin/ImageUpload";
+import { csvSerializeRows } from "@/lib/exportFile";
 import { useAuth } from "@/hooks/useAuth";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
 
@@ -193,11 +194,7 @@ const NotificationsPage = () => {
   }, {} as Record<string, any[]>);
 
   const downloadCSV = (filename: string, rows: (string | number | null | undefined)[][]) => {
-    const escape = (v: any) => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const csv = rows.map((r) => r.map(escape).join(",")).join("\n");
+    const csv = csvSerializeRows(rows);
     const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

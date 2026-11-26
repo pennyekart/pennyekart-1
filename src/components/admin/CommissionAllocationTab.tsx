@@ -15,6 +15,7 @@ import {
   buildAllocation, periodRange, type AllocatedPerson, type AllocationPeriod,
 } from "@/lib/commissionAllocation";
 import { fetchAreaCommunities } from "@/lib/agentAreaReport";
+import { csvSerializeRows } from "@/lib/exportFile";
 
 interface Props {
   roles: { id: string; name: string }[];
@@ -145,8 +146,7 @@ export default function CommissionAllocationTab({ roles, rules, fallbackRate, re
 
   const exportCsv = () => {
     const header = ["Role", "Name", "Mobile", "Panchayaths", "Wards", "Districts", "Communities", "Area profit", "Commission %", "Commission"];
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-    const lines = visible.flatMap((g) => g.people.map((p) => [
+    const rows = visible.flatMap((g) => g.people.map((p) => [
       roleLabel(g.role),
       p.name ?? "",
       p.mobile ?? "",
@@ -157,8 +157,8 @@ export default function CommissionAllocationTab({ roles, rules, fallbackRate, re
       (p.profit ?? 0).toFixed(2),
       String(p.rate ?? 0),
       (p.commission ?? 0).toFixed(2),
-    ].map(esc).join(",")));
-    const url = URL.createObjectURL(new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv" }));
+    ]));
+    const url = URL.createObjectURL(new Blob([csvSerializeRows([header, ...rows])], { type: "text/csv" }));
     const a = document.createElement("a");
     a.href = url;
     a.download = `commission-allocation-${periodRange(period).key}.csv`;

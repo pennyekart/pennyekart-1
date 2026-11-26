@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { shareOrDownload } from "@/lib/exportFile";
+import { csvSerializeRows, shareOrDownload } from "@/lib/exportFile";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import AdminLayout from "@/components/admin/AdminLayout";
@@ -534,8 +534,7 @@ const UsersPage = () => {
   const exportCsv = async () => {
     const data = exportRowsData();
     if (!data) return;
-    const lines = data.body.map((row) => row.map(esc).join(","));
-    const csv = "\uFEFF" + [data.headers.join(","), ...lines].join("\n");
+    const csv = "\uFEFF" + csvSerializeRows([data.headers, ...data.body]);
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const result = await shareOrDownload(blob, `users_${filterType}_${new Date().toISOString().slice(0, 10)}.csv`, {
       title: "Users report",

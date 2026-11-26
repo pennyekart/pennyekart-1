@@ -1,0 +1,1 @@
+Account deletion may remove only an avatar object stored in the deleting account's own avatar path.

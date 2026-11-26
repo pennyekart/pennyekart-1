@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { commissionDate, reviseCommissionChange } from "@/lib/commissionPayout";
-import { shareOrDownload } from "@/lib/exportFile";
+import { csvSerializeRows, shareOrDownload } from "@/lib/exportFile";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -158,13 +158,12 @@ export default function CommunityReportingTab() {
     setExporting(true);
     try {
       const header = ["Community", "Period from", "Period to", "Role", "Recipient", "Mobile", "Rate %", "Calculated", "Commission", "Status"];
-      const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
-      const lines = filtered.map(r => [
+      const rows = filtered.map(r => [
         r.community_name, r.period_from, r.period_to,
         TYPE_LABEL[r.recipient_type] ?? r.recipient_type, r.recipient_name ?? "", r.recipient_mobile ?? "",
         String(r.commission_rate), Number(r.calculated_commission).toFixed(2), Number(r.amount).toFixed(2), rowStatusLabel(r),
-      ].map(esc).join(","));
-      const blob = new Blob([[header.join(","), ...lines].join("\n")], { type: "text/csv" });
+      ]);
+      const blob = new Blob([csvSerializeRows([header, ...rows])], { type: "text/csv" });
       const result = await shareOrDownload(blob, `community-commission-report-${from}-to-${to}.csv`, { title: "Community commission report" });
       toast.success(result === "shared" ? "Report shared" : "Report downloaded");
     } catch {

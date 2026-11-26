@@ -15,6 +15,7 @@ import { toast } from "@/hooks/use-toast";
 import { Plus, Edit, Trash2, Users, Loader2, Download, Gift } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import ImageUpload from "@/components/admin/ImageUpload";
+import { csvSerializeRows } from "@/lib/exportFile";
 import { useAuth } from "@/hooks/useAuth";
 
 interface ScratchCardRow {
@@ -206,11 +207,7 @@ const ScratchRewardsPage = () => {
         c.claimed_at,
       ]);
     });
-    const escape = (v: any) => {
-      const s = v == null ? "" : String(v);
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const csv = rows.map((r) => r.map(escape).join(",")).join("\n");
+    const csv = csvSerializeRows(rows);
     const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
