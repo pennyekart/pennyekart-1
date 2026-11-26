@@ -1,0 +1,1 @@
+Validate shared Penny Prime codes through this authenticated function and return only customer-facing coupon details.
