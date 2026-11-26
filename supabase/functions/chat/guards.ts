@@ -14,12 +14,12 @@ export const normalizeClientMessages = (input: unknown): ClientChatMessage[] | n
   for (const entry of input) {
     if (!entry || typeof entry !== "object") return null;
     const record = entry as Record<string, unknown>;
-    if (record.role !== "user" && record.role !== "assistant") return null;
+    if (record.role !== "user") continue;
     if (typeof record.content !== "string" || record.content.length > MAX_CONTENT_LENGTH) return null;
-    sanitized.push({ role: record.role, content: record.content });
+    sanitized.push({ role: "user", content: record.content });
   }
 
-  return sanitized;
+  return sanitized.length > 0 ? sanitized : null;
 };
 
 const normalizeMobile = (raw: unknown): string => {
