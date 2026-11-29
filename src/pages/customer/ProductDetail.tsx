@@ -3,6 +3,7 @@ import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Star, ArrowLeft, ChevronDown, ChevronUp, Play, Clock, Building2, MapPin, Phone, Mail, Share2, Coins, Tag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ProductRow from "@/components/ProductRow";
 import { useCart } from "@/hooks/useCart";
 import { useToast } from "@/hooks/use-toast";
@@ -53,6 +54,7 @@ const ProductDetail = () => {
   const [similarProducts, setSimilarProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeSlide, setActiveSlide] = useState(0);
+  const [expandedImage, setExpandedImage] = useState<string | null>(null);
   const [showDetails, setShowDetails] = useState(false);
   const autoSlideRef = useRef<NodeJS.Timeout | null>(null);
   const { addItem } = useCart();
@@ -380,11 +382,19 @@ const ProductDetail = () => {
                   title="Product video"
                 />
               ) : (
-                <img
-                  src={slides[activeSlide]?.src || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop"}
-                  alt={product.name}
-                  className="h-full w-full object-contain transition-opacity duration-500"
-                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  aria-label="Expand product image"
+                  onClick={() => setExpandedImage(slides[activeSlide]?.src || null)}
+                  className="h-full w-full rounded-none p-0 hover:bg-transparent focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset"
+                >
+                  <img
+                    src={slides[activeSlide]?.src || "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop"}
+                    alt={product.name}
+                    className="h-full w-full object-contain transition-opacity duration-500"
+                  />
+                </Button>
               )}
             </div>
 
@@ -571,6 +581,15 @@ const ProductDetail = () => {
           </div>
         )}
       </main>
+
+      <Dialog open={expandedImage !== null} onOpenChange={(open) => { if (!open) setExpandedImage(null); }}>
+        <DialogContent className="flex h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] max-w-none items-center justify-center border-none bg-background/95 p-2">
+          <DialogTitle className="sr-only">Expanded product image</DialogTitle>
+          {expandedImage && (
+            <img src={expandedImage} alt={product.name} className="max-h-full max-w-full object-contain" />
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* Mobile sticky bottom bar */}
       <div className="fixed bottom-0 left-0 right-0 z-30 flex gap-2 border-t border-border bg-background p-3 md:hidden">
