@@ -3190,6 +3190,10 @@ export type Database = {
         | { Args: { _description?: string; _name: string }; Returns: string }
       delete_account_data: { Args: { _uid: string }; Returns: Json }
       delete_my_community: { Args: never; Returns: boolean }
+      delete_unmatched_deletion_requests: {
+        Args: { _request_ids: string[] }
+        Returns: number
+      }
       get_community_analytics: {
         Args: { _from?: string; _to?: string }
         Returns: {
@@ -3330,7 +3334,17 @@ export type Database = {
         Args: { _community_id: string }
         Returns: boolean
       }
+      is_registered_deletion_mobile: {
+        Args: { _mobile: string }
+        Returns: boolean
+      }
       is_super_admin: { Args: never; Returns: boolean }
+      match_deletion_request_mobiles: {
+        Args: { _mobiles: string[] }
+        Returns: {
+          mobile: string
+        }[]
+      }
       my_community_id: { Args: never; Returns: string }
       my_normalized_mobile: { Args: never; Returns: string }
       prune_inactive_community_members: { Args: never; Returns: number }
