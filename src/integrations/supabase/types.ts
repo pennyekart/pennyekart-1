@@ -3154,6 +3154,7 @@ export type Database = {
         Args: { _community_id: string }
         Returns: boolean
       }
+      admin_delete_order: { Args: { _order_id: string }; Returns: boolean }
       admin_get_community_pending_invites: {
         Args: { _community_id: string }
         Returns: {
