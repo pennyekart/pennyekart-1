@@ -1,5 +1,10 @@
 # Roadmap
 
+## Public account deletion request protection
+- [ ] Route submissions through server-side validation, add a hidden bot trap, and block unmatched mobiles without revealing account existence.
+- [ ] Add admin registered/unmatched labels and a permission-checked cleanup action limited to unmatched requests.
+- [ ] Verify request validation and confirm the preview build.
+
 ## Selected security scan findings
 - [x] Fix 36 selected export, redirect, avatar, chat, database, storage, booking, and wallet findings; focused tests and preview checks pass.
 - [ ] Resolve 10 selected identity and checkout findings after the user chooses secure sign-in, recovery, mobile verification, and stale-price behavior.

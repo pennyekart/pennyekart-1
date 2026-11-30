@@ -13,6 +13,7 @@ import DeleteAccountDialog, { DeletionInfo } from "@/components/DeleteAccountDia
 const DeleteAccount = () => {
   const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const [form, setForm] = useState({ full_name: "", mobile: "", email: "", reason: "" });
+  const [honeypot, setHoneypot] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
 
@@ -24,14 +25,15 @@ const DeleteAccount = () => {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const mobile = form.mobile.replace(/\D/g, "");
-    if (!form.full_name.trim() || mobile.length < 10) { toast.error("Enter your name and registered 10-digit mobile number"); return; }
+    const mobileDigits = form.mobile.replace(/\D/g, "");
+    if (!form.full_name.trim() || mobileDigits.length < 10 || mobileDigits.length > 13) { toast.error("Enter your name and registered 10-digit mobile number"); return; }
     setBusy(true);
-    const { error } = await supabase.from("account_deletion_requests").insert({
-      full_name: form.full_name.trim().slice(0, 100),
-      mobile: mobile.slice(-10),
-      email: form.email.trim().slice(0, 255) || null,
-      reason: form.reason.trim().slice(0, 1000) || null,
+    const { error } = await supabase.functions.invoke("submit-deletion-request", {
+      body: {
+        ...form,
+        mobile: mobileDigits.slice(-10),
+        company_website: honeypot,
+      },
     });
     setBusy(false);
     if (error) { toast.error("Could not send your request. Please try again."); return; }
@@ -55,16 +57,21 @@ const DeleteAccount = () => {
           <DeleteAccountDialog triggerClassName="w-full sm:w-auto" />
         </div>
       ) : sent ? (
-        <div className="rounded-lg border p-4 text-sm">Your request has been received. We will contact you on your registered mobile number.</div>
+        <div className="rounded-lg border p-4 text-sm">If a Pennyekart account matches that mobile, we have received the request. Our team verifies identity before deletion.</div>
       ) : (
         <form onSubmit={submit} className="rounded-lg border p-4 space-y-3">
           <p className="text-sm">
             Have the app? <Link to="/customer/login" className="underline">Sign in</Link> to delete instantly. Or send a request:
           </p>
+          <div className="sr-only" aria-hidden="true">
+            <Label htmlFor="dr-website">Website</Label>
+            <Input id="dr-website" name="company_website" tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} />
+          </div>
           <div className="space-y-1"><Label htmlFor="dr-name">Name</Label><Input id="dr-name" required maxLength={100} value={form.full_name} onChange={(e) => setForm({ ...form, full_name: e.target.value })} /></div>
           <div className="space-y-1"><Label htmlFor="dr-mobile">Registered mobile number</Label><Input id="dr-mobile" required inputMode="numeric" maxLength={13} value={form.mobile} onChange={(e) => setForm({ ...form, mobile: e.target.value })} /></div>
           <div className="space-y-1"><Label htmlFor="dr-email">Email (optional)</Label><Input id="dr-email" type="email" maxLength={255} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} /></div>
           <div className="space-y-1"><Label htmlFor="dr-reason">Reason (optional)</Label><Textarea id="dr-reason" maxLength={1000} rows={3} value={form.reason} onChange={(e) => setForm({ ...form, reason: e.target.value })} /></div>
+          <p className="text-xs text-muted-foreground">Requests are accepted only for registered mobile numbers; our team verifies identity before deletion.</p>
           <Button type="submit" variant="destructive" disabled={busy}>Request account deletion</Button>
         </form>
       )}

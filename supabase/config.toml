@@ -8,3 +8,6 @@ verify_jwt = false
 
 [functions.pennycarbs-items]
 verify_jwt = false
+
+[functions.submit-deletion-request]
+verify_jwt = false
