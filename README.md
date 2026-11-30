@@ -72,28 +72,6 @@ To connect a domain, navigate to Project > Settings > Domains and click Connect 
 
 Read more here: [Setting up a custom domain](https://docs.lovable.dev/features/custom-domain#custom-domain)
 
-28/10-26 handrest
-29-10-26 anasmoneloife
-29-10-26 evaselfi
-29-10-26 employment
-29-10-26 anasmoneloife
-31-10-26 handrest
-29/10/26 eva sajna2
-31/10-26 eva sajna
-30-10-26  cabs
-30-10-26 sajnaeva 3
-1-11-26 office
-        evasajna 2
-        sajna eva
-        employment
-        employnent
-        carbs
-2-11-26 barcode
-        organ
-        carbs
-        evasajna
-        anasmoneli
-5-11-26 office 2
 06-11-26  evasajna
         anasmoneli
         backoofice
