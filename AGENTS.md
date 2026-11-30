@@ -1,1 +1,2 @@
 - Route public account-deletion submissions through a validated Edge Function and keep direct anonymous writes revoked so bots cannot bypass registered-account checks.
+- Limit admin order deletion to the super-admin RLS policy; keep linked wallet history intact by clearing its order reference instead of deleting the transaction.

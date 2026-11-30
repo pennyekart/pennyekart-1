@@ -195,3 +195,8 @@
 - [x] Reporting tab: commission split into Pending / Allocated / Revised, Revised status filter, Revised badge with old → new, revision count and time, CSV labels.
 - [x] Focused tests pass (commissionPayout revise math incl. rounding, debit, and invalid inputs); build OK.
 - [ ] Verify the revise flow in a signed-in super admin session with a real allocated row (blocked: external Supabase gives no test sign-in).
+
+## Super-admin order deletion (/admin)
+- [x] Add a permanent delete action to every order row, covering direct and seller orders across all statuses, with a confirmation warning.
+- [x] Restrict deletion to super admins in both the admin page and database access rules; preserve linked wallet transactions and clear their order references.
+- [ ] Verify deletion in a signed-in super-admin session (blocked: no test sign-in is available for the connected Supabase project).

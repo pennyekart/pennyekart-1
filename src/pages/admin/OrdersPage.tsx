@@ -9,7 +9,12 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { usePermissions } from "@/hooks/usePermissions";
-import { Truck, Clock, PackageCheck, XCircle, Package, RotateCcw, Eye, Store, Search, AlertCircle } from "lucide-react";
+import { canDeleteOrder } from "@/lib/orderDeletion";
+import {
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
+  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { Truck, Clock, PackageCheck, XCircle, Package, RotateCcw, Eye, Store, Search, AlertCircle, Trash2 } from "lucide-react";
 import OrderDetailDialog from "@/components/OrderDetailDialog";
 
 interface Order {
@@ -82,7 +87,13 @@ const OrdersPage = () => {
   const [sourceFilter, setSourceFilter] = useState<"all" | "seller" | "direct">("all");
   const [detailOrder, setDetailOrder] = useState<Order | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
-  const { hasPermission } = usePermissions();
+  const [deleteTarget, setDeleteTarget] = useState<Order | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const { hasPermission, isSuperAdmin } = usePermissions();
+  const canDeleteOrders = canDeleteOrder({
+    isSuperAdmin,
+    hasDeleteOrdersPermission: hasPermission("delete_orders"),
+  });
   const { toast } = useToast();
 
   const fetchOrders = async () => {
@@ -108,6 +119,23 @@ const OrdersPage = () => {
     const { error } = await supabase.from("orders").update({ status }).eq("id", id);
     if (error) toast({ title: "Error", description: error.message, variant: "destructive" });
     else fetchOrders();
+  };
+
+  const confirmOrderDeletion = async () => {
+    if (!deleteTarget || !canDeleteOrders || deleting) return;
+
+    setDeleting(true);
+    const { error } = await supabase.from("orders").delete().eq("id", deleteTarget.id);
+    setDeleting(false);
+
+    if (error) {
+      toast({ title: "Could not delete order", description: error.message, variant: "destructive" });
+      return;
+    }
+
+    toast({ title: "Order deleted", description: "Wallet transaction history was preserved." });
+    setDeleteTarget(null);
+    await fetchOrders();
   };
 
   const filtered = useMemo(() => {
@@ -194,7 +222,23 @@ const OrdersPage = () => {
                 </TableCell>
                 <TableCell className="text-xs">{new Date(o.created_at).toLocaleDateString()}</TableCell>
                 <TableCell>
-                  <Button size="sm" variant="ghost" onClick={() => openDetail(o)}><Eye className="h-4 w-4" /></Button>
+                  <div className="flex items-center justify-end gap-1">
+                    <Button size="sm" variant="ghost" aria-label={`View order ${o.id.slice(0, 8)}`} onClick={() => openDetail(o)}>
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    {canDeleteOrders && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        className="text-destructive hover:text-destructive"
+                        aria-label={`Delete order ${o.id.slice(0, 8)}`}
+                        title="Delete order"
+                        onClick={() => setDeleteTarget(o)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             );
@@ -262,6 +306,27 @@ const OrdersPage = () => {
         <TabsContent value="cancelled"><OrderTable items={buckets.cancelled} /></TabsContent>
         {buckets.other.length > 0 && <TabsContent value="other"><OrderTable items={buckets.other} /></TabsContent>}
       </Tabs>
+
+      <AlertDialog open={Boolean(deleteTarget)} onOpenChange={(open) => { if (!open && !deleting) setDeleteTarget(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete this order permanently?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This removes the order from every order list. Existing wallet transactions remain, but will no longer link to this order. This does not refund the customer or reverse stock changes.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Keep order</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(event) => { event.preventDefault(); void confirmOrderDeletion(); }}
+            >
+              {deleting ? "Deleting…" : "Delete order"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <OrderDetailDialog
         order={detailOrder}
